@@ -41,7 +41,7 @@ class _ScannerHomeScreenState extends State<ScannerHomeScreen> {
   File? _image;
   bool _isScanning = false;
   Map<String, dynamic>? _carData;
-  List> _garage = [];
+  var _garage = [];
   String _apiKey = '';
   int _selectedIndex = 0;
 
