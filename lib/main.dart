@@ -57,7 +57,10 @@ class _ScannerHomeScreenState extends State<ScannerHomeScreen> {
       _apiKey = prefs.getString('gemini_api_key') ?? '';
       final savedGarage = prefs.getString('garage_list');
       if (savedGarage != null) {
-        _garage = List>.from(jsonDecode(savedGarage));
+        final decoded = jsonDecode(savedGarage) as List<dynamic>;
+        _garage = decoded
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
       }
     });
   }
@@ -149,10 +152,13 @@ class _ScannerHomeScreenState extends State<ScannerHomeScreen> {
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        String text = data['candidates'][0]['content']['parts'][0]['text'];
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final candidates = data['candidates'] as List<dynamic>;
+        final content = candidates[0]['content'] as Map<String, dynamic>;
+        final parts = content['parts'] as List<dynamic>;
+        String text = parts[0]['text'] as String;
         text = text.replaceAll('```json', '').replaceAll('```', '').trim();
-        final parsed = jsonDecode(text) as Map<String, dynamic>;
+        final parsed = Map<String, dynamic>.from(jsonDecode(text) as Map);
 
         setState(() {
           _carData = parsed;
@@ -253,7 +259,10 @@ class _ScannerHomeScreenState extends State<ScannerHomeScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFF0E1324),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF00F0FF).withOpacity(0.5), width: 2),
+              border: Border.all(
+                color: const Color(0xFF00F0FF).withValues(alpha: 0.5),
+                width: 2,
+              ),
             ),
             child: _image != null
                 ? ClipRRect(
@@ -325,7 +334,7 @@ class _ScannerHomeScreenState extends State<ScannerHomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            car['name'] ?? 'Unknown Vehicle',
+            car['name']?.toString() ?? 'Unknown Vehicle',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
           ),
           Text(
@@ -394,9 +403,9 @@ class _ScannerHomeScreenState extends State<ScannerHomeScreen> {
           margin: const EdgeInsets.only(bottom: 12),
           child: ListTile(
             leading: const Icon(Icons.directions_car, color: Color(0xFF00F0FF), size: 32),
-            title: Text(car['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(car['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
             subtitle: Text('${car['gta_name'] ?? ''} • ${car['price'] ?? ''}'),
-            trailing: Text(car['rarity'] ?? '', style: const TextStyle(color: Color(0xFFFF2A85))),
+            trailing: Text(car['rarity']?.toString() ?? '', style: const TextStyle(color: Color(0xFFFF2A85))),
           ),
         );
       },
